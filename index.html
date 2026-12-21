@@ -435,7 +435,8 @@
                   A localhost-only Flask and SQLite app that runs intentionally vulnerable login and
                   search endpoints, which build queries by string interpolation, next to secure
                   versions that use parameterized queries. It shows the executed query, so you can see
-                  exactly how injected input changes it.
+                  exactly how injected input changes it. A test suite runs every attack against both
+                  versions on each push: each attack must succeed on one and fail on the other.
                 </p>
                 <pre class="code"><code><span class="c"># Vulnerable: the input is pasted into the SQL string</span>
 query = "SELECT * FROM users WHERE username = '%s' AND password = '%s';"%(u,p)
@@ -458,11 +459,12 @@ cur = db.execute("SELECT * FROM users WHERE username = ? AND password = ?;", (u,
               <div>
                 <h4>P2P encrypted messenger</h4>
                 <p>
-                  Peer-to-peer chat over UDP with a custom reliability layer: sequence numbers,
-                  encrypted acknowledgements, 2-second timeouts, up to 5 retries and duplicate
-                  filtering. All traffic uses Fernet authenticated encryption with a key derived from a
-                  shared passphrase, and any packet that fails decryption is dropped. A team project;
-                  I collaborated on debugging and the GUI design.
+                  Peer-to-peer chat over UDP with its own reliability layer: sequence numbers,
+                  encrypted acknowledgements, timeouts, retries and duplicate filtering. Every datagram
+                  is encrypted and authenticated with Fernet, and the receiver drops forged, expired,
+                  replayed and reflected packets. It began as a team project, where I worked on
+                  debugging and the GUI. I later rebuilt it with a test suite that drops packets on
+                  purpose, which exposed a bug that silently killed the listener on Windows.
                 </p>
                 <p class="meta">
                   Python, UDP, Tkinter, cryptography <span aria-hidden="true">/</span>
@@ -492,11 +494,14 @@ cur = db.execute("SELECT * FROM users WHERE username = ? AND password = ?;", (u,
               <div>
                 <h4>Traffic system violation detection</h4>
                 <p>
-                  A desktop tool that loads traffic video or images, lets you mark a region of interest,
-                  and uses computer vision to detect and track violations.
+                  Flags vehicles that run a red light in fixed-camera video. Background subtraction
+                  finds moving vehicles, a tracker follows each one, and an HSV classifier reads the
+                  light. A vehicle whose path crosses the stop line on red is a violation, saved with a
+                  timestamped snapshot, a CSV row and an annotated video. It has a desktop app and a
+                  command line, and it is tested end to end on a synthetic intersection with a known answer.
                 </p>
                 <p class="meta">
-                  Python, OpenCV, Pillow, Tkinter <span aria-hidden="true">/</span>
+                  Python, OpenCV, NumPy, Tkinter <span aria-hidden="true">/</span>
                   <a href="https://github.com/araf-2919/Traffic-system-violation-detection" target="_blank" rel="noopener">github.com/araf-2919/Traffic-system-violation-detection</a>
                 </p>
               </div>
